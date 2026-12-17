@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cập nhật thông tin CLB')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('leader')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-light border">
+                    <div class="small text-muted" th:text="${selectedClub.code}"></div>
+                    <div class="fw-bold" th:text="${selectedClub.name}"></div>
+                </div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/leader/dashboard(clubId=${selectedClub.id})}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan CLB</a>
+                    <a class="nav-link" th:href="@{/leader/members(clubId=${selectedClub.id})}"><i class="bi bi-people me-2"></i>Thành viên &amp; Duyệt đơn</a>
+                    <a class="nav-link" th:href="@{/leader/events(clubId=${selectedClub.id})}"><i class="bi bi-calendar-event me-2"></i>Sự kiện &amp; Điểm danh</a>
+                    <a class="nav-link" th:href="@{/leader/funds(clubId=${selectedClub.id})}"><i class="bi bi-cash-coin me-2"></i>Quản lý Quỹ CLB</a>
+                    <a class="nav-link active" th:href="@{/leader/club/edit(clubId=${selectedClub.id})}"><i class="bi bi-pencil-square me-2"></i>Thông tin CLB</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card-modern p-4">
+                <h4 class="fw-bold mb-3">Cập nhật hồ sơ Câu lạc bộ</h4>
+                <form th:action="@{/leader/club/edit(clubId=${selectedClub.id})}" th:object="${clubForm}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <input type="hidden" th:field="*{code}">
+                    <input type="hidden" th:field="*{status}">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Tên câu lạc bộ *</label>
+                            <input type="text" class="form-control" th:field="*{name}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Danh mục *</label>
+                            <select class="form-select" th:field="*{categoryId}">
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Mô tả ngắn *</label>
+                            <input type="text" class="form-control" th:field="*{shortDescription}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Giới thiệu chi tiết</label>
+                            <textarea class="form-control" rows="4" th:field="*{description}"></textarea>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Lịch sinh hoạt</label>
+                            <input type="text" class="form-control" th:field="*{meetingSchedule}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Địa điểm</label>
+                            <input type="text" class="form-control" th:field="*{location}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Quỹ thành viên (VNĐ)</label>
+                            <input type="number" class="form-control" th:field="*{membershipFee}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3 fw-semibold">Lưu thông tin CLB</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

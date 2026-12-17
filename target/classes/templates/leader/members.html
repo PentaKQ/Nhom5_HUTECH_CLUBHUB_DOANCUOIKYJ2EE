@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Thành viên')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('leader')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-light border">
+                    <div class="small text-muted" th:text="${selectedClub.code}"></div>
+                    <div class="fw-bold" th:text="${selectedClub.name}"></div>
+                </div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/leader/dashboard(clubId=${selectedClub.id})}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan CLB</a>
+                    <a class="nav-link active" th:href="@{/leader/members(clubId=${selectedClub.id})}"><i class="bi bi-people me-2"></i>Thành viên &amp; Duyệt đơn</a>
+                    <a class="nav-link" th:href="@{/leader/events(clubId=${selectedClub.id})}"><i class="bi bi-calendar-event me-2"></i>Sự kiện &amp; Điểm danh</a>
+                    <a class="nav-link" th:href="@{/leader/funds(clubId=${selectedClub.id})}"><i class="bi bi-cash-coin me-2"></i>Quản lý Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/leader/club/edit(clubId=${selectedClub.id})}"><i class="bi bi-pencil-square me-2"></i>Thông tin CLB</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- Pending -->
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3">Đơn đăng ký chờ xét duyệt (<span th:text="${#lists.size(pendingList)}"></span>)</h5>
+                <div th:if="${#lists.isEmpty(pendingList)}" class="small text-muted">Hiện không có đơn đăng ký nào đang chờ.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(pendingList)}">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Sinh viên</th>
+                            <th>Lý do tham gia</th>
+                            <th>Ngày nộp</th>
+                            <th class="text-end">Xét duyệt</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${pendingList}">
+                            <td>
+                                <div class="fw-semibold" th:text="${m.user.fullName}"></div>
+                                <div class="small text-muted" th:text="${m.user.studentCode + ' • ' + m.user.className}"></div>
+                            </td>
+                            <td class="small" th:text="${m.motivation}"></td>
+                            <td class="small text-muted" th:text="${#temporals.format(m.joinedAt, 'dd/MM/yyyy')}"></td>
+                            <td class="text-end">
+                                <form th:action="@{/leader/members/{id}/review(id=${m.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="clubId" th:value="${selectedClub.id}">
+                                    <input type="hidden" name="approve" value="true">
+                                    <button class="btn btn-sm btn-success" type="submit"><i class="bi bi-check-lg"></i> Duyệt</button>
+                                </form>
+                                <form th:action="@{/leader/members/{id}/review(id=${m.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="clubId" th:value="${selectedClub.id}">
+                                    <input type="hidden" name="approve" value="false">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-x-lg"></i> Từ chối</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Approved -->
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3">Thành viên chính thức (<span th:text="${#lists.size(approvedList)}"></span>)</h5>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>MSSV</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Chức vụ trong CLB</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${approvedList}">
+                            <td class="fw-semibold" th:text="${m.user.studentCode}"></td>
+                            <td th:text="${m.user.fullName}"></td>
+                            <td class="small text-muted" th:text="${m.user.email}"></td>
+                            <td>
+                                <form th:action="@{/leader/members/{id}/role(id=${m.id})}" method="post" class="d-flex gap-1">
+                                    <input type="hidden" name="clubId" th:value="${selectedClub.id}">
+                                    <select name="roleInClub" class="form-select form-select-sm" style="width:150px;">
+                                        <option th:each="r : ${memberRoles}" th:value="${r}" th:text="${r.label}"
+                                                th:selected="${m.roleInClub == r}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                </form>
+                            </td>
+                            <td class="text-end">
+                                <form th:if="${m.roleInClub.name() != 'CHU_NHIEM'}"
+                                      th:action="@{/leader/members/{id}/remove(id=${m.id})}" method="post"
+                                      onsubmit="return confirm('Xác nhận xóa thành viên này khỏi danh sách hoạt động?');">
+                                    <input type="hidden" name="clubId" th:value="${selectedClub.id}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

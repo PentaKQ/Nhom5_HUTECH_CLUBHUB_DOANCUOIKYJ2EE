@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giám sát Sự kiện')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">PHÒNG CÔNG TÁC SINH VIÊN</div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link active" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card-modern p-4">
+                <h4 class="fw-bold mb-3">Danh sách toàn bộ Sự kiện CLB</h4>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Sự kiện</th>
+                            <th>CLB tổ chức</th>
+                            <th>Thời gian</th>
+                            <th>ĐRL</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ev : ${eventPage.content}">
+                            <td>
+                                <a th:href="@{/events/{id}(id=${ev.id})}" class="fw-semibold text-decoration-none" th:text="${ev.title}"></a>
+                                <div class="small text-muted" th:text="${ev.location}"></div>
+                            </td>
+                            <td class="small fw-semibold" th:text="${ev.club.name}"></td>
+                            <td class="small text-muted" th:text="${#temporals.format(ev.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="fw-bold text-success" th:text="'+' + ${ev.trainingPoints}"></td>
+                            <td><span class="badge" th:classappend="${ev.status.badgeClass}" th:text="${ev.status.label}"></span></td>
+                            <td class="text-end">
+                                <a th:href="@{/leader/events/{id}/attendance(id=${ev.id})}" class="btn btn-sm btn-outline-primary">Điểm danh</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

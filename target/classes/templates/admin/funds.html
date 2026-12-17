@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Tổng hợp Quỹ CLB')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">PHÒNG CÔNG TÁC SINH VIÊN</div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link active" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="small text-muted">Tổng thu toàn hệ thống</div>
+                        <div class="fs-4 fw-bold text-success" th:text="${#numbers.formatInteger(stats.totalIncome, 0, 'POINT')} + ' đ'"></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="small text-muted">Tổng chi toàn hệ thống</div>
+                        <div class="fs-4 fw-bold text-danger" th:text="${#numbers.formatInteger(stats.totalExpense, 0, 'POINT')} + ' đ'"></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="small text-muted">Số dư ròng</div>
+                        <div class="fs-4 fw-bold text-primary" th:text="${#numbers.formatInteger(stats.netFundBalance, 0, 'POINT')} + ' đ'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3">Nhật ký giao dịch tài chính các CLB</h5>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>CLB</th>
+                            <th>Loại</th>
+                            <th>Nội dung</th>
+                            <th class="text-end">Số tiền</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tx : ${transactions}">
+                            <td class="small text-muted" th:text="${#temporals.format(tx.transactionDate, 'dd/MM/yyyy')}"></td>
+                            <td class="small fw-semibold" th:text="${tx.club.code}"></td>
+                            <td><span class="badge" th:classappend="${tx.type.badgeClass}" th:text="${tx.type.label}"></span></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${tx.title}"></div>
+                                <div class="small text-muted" th:text="${tx.description}"></div>
+                            </td>
+                            <td class="text-end fw-bold" th:classappend="${tx.type.textClass}"
+                                th:text="${(tx.type.name() == 'INCOME' ? '+' : '-') + #numbers.formatInteger(tx.amount, 0, 'POINT') + ' đ'}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

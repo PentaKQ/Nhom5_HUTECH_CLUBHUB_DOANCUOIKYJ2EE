@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Trang chủ')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <!-- Hero -->
+    <section class="hero-banner mb-4">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark fw-semibold mb-3 px-3 py-2 rounded-pill">
+                    <i class="bi bi-stars me-1"></i>Cổng thông tin Câu lạc bộ Sinh viên HUTECH
+                </span>
+                <h1 class="display-6 fw-bold mb-3">Kết nối đam mê, phát triển kỹ năng &amp; tích lũy điểm rèn luyện</h1>
+                <p class="lead text-white-50 mb-4">
+                    Khám phá các câu lạc bộ học thuật, kỹ năng, nghệ thuật, thể thao và tình nguyện tại HUTECH.
+                    Đăng ký gia nhập trực tuyến, theo dõi sự kiện và minh bạch tài chính CLB trên một nền tảng thống nhất.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/clubs}" class="btn btn-warning fw-semibold px-4 py-2">
+                        <i class="bi bi-compass me-1"></i>Khám phá Câu lạc bộ
+                    </a>
+                    <a th:href="@{/events}" class="btn btn-outline-light px-4 py-2">
+                        <i class="bi bi-calendar2-week me-1"></i>Lịch Sự kiện sắp tới
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25">
+                            <div class="fs-2 fw-bold text-warning" th:text="${stats.activeClubs}">6</div>
+                            <div class="small text-white-50">CLB đang hoạt động</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25">
+                            <div class="fs-2 fw-bold text-white" th:text="${stats.totalApprovedMemberships}">16</div>
+                            <div class="small text-white-50">Lượt thành viên</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25">
+                            <div class="fs-2 fw-bold text-info" th:text="${stats.upcomingEvents}">6</div>
+                            <div class="small text-white-50">Sự kiện sắp tới</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-4 bg-white bg-opacity-10 border border-white border-opacity-25">
+                            <div class="fs-2 fw-bold text-white" th:text="${stats.totalStudents}">11</div>
+                            <div class="small text-white-50">Tài khoản sinh viên</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-grid-fill text-primary me-2"></i>Lĩnh vực hoạt động</h4>
+            <a th:href="@{/clubs}" class="text-decoration-none fw-semibold small">Xem tất cả CLB <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4 col-lg" th:each="cat : ${categories}">
+                <a th:href="@{/clubs(categoryId=${cat.id})}" class="text-decoration-none text-dark">
+                    <div class="card-modern card-modern-hover p-3 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <span class="stat-icon bg-primary-subtle text-primary">
+                                <i class="bi" th:classappend="${cat.iconClass}"></i>
+                            </span>
+                            <h6 class="fw-bold mb-0" th:text="${cat.name}">Danh mục</h6>
+                        </div>
+                        <p class="small text-muted mb-0" th:text="${cat.description}">Mô tả</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Clubs -->
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="bi bi-award-fill text-warning me-2"></i>Câu lạc bộ nổi bật</h4>
+            <a th:href="@{/clubs}" class="btn btn-sm btn-outline-primary">Danh sách đầy đủ</a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-6 col-lg-4" th:each="club : ${featuredClubs}">
+                <div class="card-modern card-modern-hover p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="club-avatar" th:classappend="'theme-' + ${club.logoTheme}"
+                             th:text="${#strings.length(club.code) > 3 ? #strings.substring(club.code, 0, 3) : club.code}">CLB</div>
+                        <div>
+                            <span class="badge badge-soft-primary mb-1" th:text="${club.category.name}">Danh mục</span>
+                            <h5 class="fw-bold mb-1" th:text="${club.name}">Tên CLB</h5>
+                            <div class="small text-muted" th:text="${club.code}">CODE</div>
+                        </div>
+                    </div>
+                    <p class="text-muted small flex-grow-1" th:text="${club.shortDescription}">Mô tả ngắn</p>
+                    <div class="border-top pt-3 mt-2 d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">
+                            <i class="bi bi-people-fill text-primary me-1"></i>
+                            <strong th:text="${clubMemberCounts[club.id]}">0</strong> thành viên
+                        </span>
+                        <a th:href="@{/clubs/{id}(id=${club.id})}" class="btn btn-sm btn-primary px-3">Chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Upcoming Events & Announcements -->
+    <section class="row g-4">
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0"><i class="bi bi-calendar-check-fill text-primary me-2"></i>Sự kiện sắp diễn ra</h4>
+                <a th:href="@{/events}" class="text-decoration-none fw-semibold small">Tất cả sự kiện <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="vstack gap-3">
+                <div class="card-modern p-3" th:each="ev : ${upcomingEvents}">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <div class="d-flex flex-wrap gap-2 mb-1">
+                                <span class="badge bg-primary-subtle text-primary" th:text="${ev.club.name}">CLB</span>
+                                <span class="badge badge-soft-amber" th:text="${ev.eventType.label}">Workshop</span>
+                                <span class="badge bg-success-subtle text-success" th:text="'+' + ${ev.trainingPoints} + ' ĐRL'">+5 ĐRL</span>
+                            </div>
+                            <h6 class="fw-bold mb-1">
+                                <a th:href="@{/events/{id}(id=${ev.id})}" class="text-decoration-none text-dark" th:text="${ev.title}">Sự kiện</a>
+                            </h6>
+                            <div class="small text-muted">
+                                <i class="bi bi-clock me-1"></i>
+                                <span th:text="${#temporals.format(ev.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+                                <span class="mx-2">•</span>
+                                <i class="bi bi-geo-alt me-1"></i>
+                                <span th:text="${ev.location}">Địa điểm</span>
+                            </div>
+                        </div>
+                        <div class="text-end flex-shrink-0">
+                            <div class="small text-muted mb-1">
+                                <strong th:text="${eventRegCounts[ev.id]}">0</strong>/<span th:text="${ev.maxParticipants}">100</span>
+                            </div>
+                            <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-sm btn-outline-primary">Xem</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <h4 class="fw-bold mb-3"><i class="bi bi-megaphone-fill text-danger me-2"></i>Bảng tin &amp; Thông báo</h4>
+            <div class="card-modern p-3">
+                <div class="vstack gap-3">
+                    <div class="pb-3 border-bottom" th:each="ann, stat : ${announcements}"
+                         th:classappend="${stat.last} ? 'border-bottom-0 pb-0' : ''">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span th:if="${ann.pinned}" class="badge bg-danger"><i class="bi bi-pin-angle-fill me-1"></i>Ghim</span>
+                            <span class="badge bg-light text-dark border"
+                                  th:text="${ann.club != null ? ann.club.code : 'TOÀN TRƯỜNG'}">TOÀN TRƯỜNG</span>
+                            <span class="small text-muted ms-auto" th:text="${#temporals.format(ann.createdAt, 'dd/MM/yyyy')}"></span>
+                        </div>
+                        <h6 class="fw-bold mb-1" th:text="${ann.title}">Tiêu đề</h6>
+                        <p class="small text-muted mb-0" th:text="${#strings.abbreviate(ann.content, 130)}">Nội dung</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Câu lạc bộ')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">PHÒNG CÔNG TÁC SINH VIÊN</div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link active" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card-modern p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h4 class="fw-bold mb-0">Danh sách Câu lạc bộ</h4>
+                    <a th:href="@{/admin/clubs/new}" class="btn btn-primary btn-sm fw-semibold">
+                        <i class="bi bi-plus-lg me-1"></i>Thành lập CLB mới
+                    </a>
+                </div>
+
+                <form th:action="@{/admin/clubs}" method="get" class="row g-2 mb-3">
+                    <div class="col-md-5">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Tìm theo tên hoặc mã CLB...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="categoryId" class="form-select form-select-sm">
+                            <option value="">-- Tất cả lĩnh vực --</option>
+                            <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${categoryId == cat.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <select name="status" class="form-select form-select-sm">
+                            <option value="">-- Trạng thái --</option>
+                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.label}" th:selected="${status == st}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-outline-primary w-100">Lọc</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên CLB</th>
+                            <th>Lĩnh vực</th>
+                            <th>Chủ nhiệm</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="c : ${clubPage.content}">
+                            <td class="fw-semibold" th:text="${c.code}"></td>
+                            <td>
+                                <a th:href="@{/clubs/{id}(id=${c.id})}" class="fw-semibold text-decoration-none" th:text="${c.name}"></a>
+                            </td>
+                            <td class="small" th:text="${c.category.name}"></td>
+                            <td class="small" th:text="${c.leader != null ? c.leader.fullName : 'Chưa gán'}"></td>
+                            <td><span class="badge" th:classappend="${c.status.badgeClass}" th:text="${c.status.label}"></span></td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/clubs/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <form th:if="${c.status.name() != 'INACTIVE'}"
+                                      th:action="@{/admin/clubs/{id}/deactivate(id=${c.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Tạm ngưng hoạt động CLB này?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Tạm ngưng</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

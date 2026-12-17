@@ -1,0 +1,5 @@
+com\hutech\clubmanagement\repository\ClubRepositoryTest.class
+com\hutech\clubmanagement\service\EventServiceTest.class
+com\hutech\clubmanagement\service\ClubServiceTest.class
+com\hutech\clubmanagement\WebSecurityIntegrationTest.class
+com\hutech\clubmanagement\service\MembershipServiceTest.class

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản trị Hệ thống CTSV')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">
+                    <i class="bi bi-shield-lock-fill me-1"></i>PHÒNG CÔNG TÁC SINH VIÊN
+                </div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link active" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- KPI Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">CLB hoạt động / Tổng</div>
+                        <div class="fs-3 fw-bold text-primary">
+                            <span th:text="${stats.activeClubs}">0</span>/<span th:text="${stats.totalClubs}">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Thành viên đã duyệt</div>
+                        <div class="fs-3 fw-bold text-success" th:text="${stats.totalApprovedMemberships}">0</div>
+                        <div class="small text-warning" th:text="${stats.pendingMemberships} + ' đơn chờ duyệt'"></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Tổng sự kiện</div>
+                        <div class="fs-3 fw-bold text-info" th:text="${stats.totalEvents}">0</div>
+                        <div class="small text-muted" th:text="${stats.upcomingEvents} + ' sắp diễn ra'"></div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="small text-muted">Tổng quỹ ròng toàn trường</div>
+                        <div class="fs-4 fw-bold text-dark" th:text="${#numbers.formatInteger(stats.netFundBalance, 0, 'POINT')} + ' đ'">0 đ</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card-modern p-4 h-100">
+                        <h6 class="fw-bold mb-3">Số lượng thành viên theo CLB</h6>
+                        <canvas id="membersChart" height="220"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card-modern p-4 h-100">
+                        <h6 class="fw-bold mb-3">Tình hình Thu / Chi quỹ theo CLB (VNĐ)</h6>
+                        <canvas id="fundsChart" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Club Breakdown Table -->
+            <div class="card-modern p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0">Báo cáo tổng hợp theo từng CLB</h5>
+                    <a th:href="@{/admin/clubs/new}" class="btn btn-sm btn-primary">+ Thêm CLB mới</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Mã</th>
+                            <th>Tên CLB</th>
+                            <th class="text-center">Thành viên</th>
+                            <th class="text-center">Sự kiện</th>
+                            <th class="text-end">Tổng thu</th>
+                            <th class="text-end">Tổng chi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${stats.clubStats}">
+                            <td class="fw-semibold" th:text="${item.clubCode}"></td>
+                            <td th:text="${item.clubName}"></td>
+                            <td class="text-center fw-bold text-primary" th:text="${item.memberCount}"></td>
+                            <td class="text-center" th:text="${item.eventCount}"></td>
+                            <td class="text-end text-success" th:text="${#numbers.formatInteger(item.income, 0, 'POINT')} + ' đ'"></td>
+                            <td class="text-end text-danger" th:text="${#numbers.formatInteger(item.expense, 0, 'POINT')} + ' đ'"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const clubStats = /*[[${stats.clubStats}]]*/ [];
+    const labels = clubStats.map(c => c.clubCode);
+    const memberData = clubStats.map(c => c.memberCount);
+    const incomeData = clubStats.map(c => c.income);
+    const expenseData = clubStats.map(c => c.expense);
+
+    if (document.getElementById('membersChart')) {
+        new Chart(document.getElementById('membersChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Thành viên đã duyệt',
+                    data: memberData,
+                    backgroundColor: '#1d4ed8',
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    }
+
+    if (document.getElementById('fundsChart')) {
+        new Chart(document.getElementById('fundsChart'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    { label: 'Tổng thu', data: incomeData, backgroundColor: '#10b981', borderRadius: 4 },
+                    { label: 'Tổng chi', data: expenseData, backgroundColor: '#ef4444', borderRadius: 4 }
+                ]
+            },
+            options: { responsive: true }
+        });
+    }
+</script>
+</body>
+</html>

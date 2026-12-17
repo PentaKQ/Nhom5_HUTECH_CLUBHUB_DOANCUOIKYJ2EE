@@ -1,0 +1,6 @@
+#FileLock
+#Mon Dec 07 22:00:39 ICT 2026
+hostName=192.168.110.66
+id=1a25105649fc8d7b727f0c0f0d236d65ad510c8e8b6
+method=file
+server=192.168.110.66\:58057
