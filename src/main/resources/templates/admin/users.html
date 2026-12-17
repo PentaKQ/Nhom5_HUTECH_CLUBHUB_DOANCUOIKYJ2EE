@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Người dùng')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">PHÒNG CÔNG TÁC SINH VIÊN</div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link active" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card-modern p-4">
+                <h4 class="fw-bold mb-3">Quản lý Tài khoản &amp; Phân quyền</h4>
+                <form th:action="@{/admin/users}" method="get" class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm" placeholder="Tìm theo tên, MSSV hoặc email...">
+                    </div>
+                    <div class="col-md-4">
+                        <select name="role" class="form-select form-select-sm">
+                            <option value="">-- Tất cả vai trò --</option>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${role == r}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-sm btn-primary w-100">Tìm</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>MSSV</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Vai trò</th>
+                            <th>Hoạt động</th>
+                            <th class="text-end">Cập nhật</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${userPage.content}">
+                            <td class="fw-semibold" th:text="${u.studentCode}"></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${u.fullName}"></div>
+                                <div class="small text-muted" th:text="${u.faculty}"></div>
+                            </td>
+                            <td class="small" th:text="${u.email}"></td>
+                            <td colspan="3">
+                                <form th:action="@{/admin/users/{id}/update(id=${u.id})}" method="post" class="d-flex align-items-center gap-2 justify-content-end">
+                                    <select name="role" class="form-select form-select-sm" style="width:190px;">
+                                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${u.role == r}"></option>
+                                    </select>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input" type="checkbox" name="enabled" value="true" th:checked="${u.enabled}">
+                                    </div>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Lưu</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

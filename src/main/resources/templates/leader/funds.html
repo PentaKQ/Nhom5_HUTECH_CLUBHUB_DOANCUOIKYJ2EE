@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Quỹ CLB')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('leader')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-light border">
+                    <div class="small text-muted" th:text="${selectedClub.code}"></div>
+                    <div class="fw-bold" th:text="${selectedClub.name}"></div>
+                </div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/leader/dashboard(clubId=${selectedClub.id})}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan CLB</a>
+                    <a class="nav-link" th:href="@{/leader/members(clubId=${selectedClub.id})}"><i class="bi bi-people me-2"></i>Thành viên &amp; Duyệt đơn</a>
+                    <a class="nav-link" th:href="@{/leader/events(clubId=${selectedClub.id})}"><i class="bi bi-calendar-event me-2"></i>Sự kiện &amp; Điểm danh</a>
+                    <a class="nav-link active" th:href="@{/leader/funds(clubId=${selectedClub.id})}"><i class="bi bi-cash-coin me-2"></i>Quản lý Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/leader/club/edit(clubId=${selectedClub.id})}"><i class="bi bi-pencil-square me-2"></i>Thông tin CLB</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="small text-muted">Tổng thu quỹ</div>
+                        <div class="fs-4 fw-bold text-success" th:text="${#numbers.formatInteger(totalIncome, 0, 'POINT')} + ' đ'"></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="small text-muted">Tổng chi hoạt động</div>
+                        <div class="fs-4 fw-bold text-danger" th:text="${#numbers.formatInteger(totalExpense, 0, 'POINT')} + ' đ'"></div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="small text-muted">Số dư quỹ hiện tại</div>
+                        <div class="fs-4 fw-bold text-primary" th:text="${#numbers.formatInteger(balance, 0, 'POINT')} + ' đ'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3">Ghi nhận giao dịch Thu / Chi</h5>
+                <form th:action="@{/leader/funds/save}" th:object="${fundForm}" method="post">
+                    <input type="hidden" th:field="*{clubId}">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Loại giao dịch *</label>
+                            <select class="form-select" th:field="*{type}">
+                                <option th:each="t : ${transactionTypes}" th:value="${t}" th:text="${t.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Số tiền (VNĐ) *</label>
+                            <input type="number" class="form-control" th:field="*{amount}" placeholder="500000">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('amount')}" th:errors="*{amount}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Ngày giao dịch *</label>
+                            <input type="date" class="form-control" th:field="*{transactionDate}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Nội dung *</label>
+                            <input type="text" class="form-control" th:field="*{title}" placeholder="VD: Thu quỹ tháng 12">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Ghi chú chi tiết</label>
+                            <input type="text" class="form-control" th:field="*{description}" placeholder="Thông tin chứng từ, người nộp/nhận...">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3 fw-semibold">Lưu giao dịch</button>
+                </form>
+            </div>
+
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3">Sổ quỹ minh bạch CLB</h5>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Loại</th>
+                            <th>Nội dung</th>
+                            <th>Số tiền</th>
+                            <th>Người ghi nhận</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="tx : ${transactions}">
+                            <td class="small text-muted" th:text="${#temporals.format(tx.transactionDate, 'dd/MM/yyyy')}"></td>
+                            <td><span class="badge" th:classappend="${tx.type.badgeClass}" th:text="${tx.type.label}"></span></td>
+                            <td>
+                                <div class="fw-semibold" th:text="${tx.title}"></div>
+                                <div class="small text-muted" th:text="${tx.description}"></div>
+                            </td>
+                            <td class="fw-bold" th:classappend="${tx.type.textClass}"
+                                th:text="${(tx.type.name() == 'INCOME' ? '+' : '-') + #numbers.formatInteger(tx.amount, 0, 'POINT') + ' đ'}"></td>
+                            <td class="small text-muted" th:text="${tx.recordedBy != null ? tx.recordedBy.fullName : ''}"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

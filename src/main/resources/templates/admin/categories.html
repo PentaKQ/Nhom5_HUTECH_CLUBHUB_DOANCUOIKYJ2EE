@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Danh mục Lĩnh vực CLB')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">PHÒNG CÔNG TÁC SINH VIÊN</div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link active" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3" th:text="${categoryForm.id != null ? 'Cập nhật danh mục' : 'Thêm danh mục lĩnh vực mới'}"></h5>
+                <form th:action="@{/admin/categories/save}" th:object="${categoryForm}" method="post" class="row g-3">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Tên danh mục *</label>
+                        <input type="text" class="form-control" th:field="*{name}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Mô tả</label>
+                        <input type="text" class="form-control" th:field="*{description}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Bootstrap Icon</label>
+                        <input type="text" class="form-control" th:field="*{iconClass}" placeholder="bi-people-fill">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary btn-sm fw-semibold">Lưu danh mục</button>
+                        <a th:if="${categoryForm.id != null}" th:href="@{/admin/categories}" class="btn btn-sm btn-outline-secondary">Hủy sửa</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3">Danh sách danh mục hiện có</h5>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Icon</th>
+                            <th>Tên danh mục</th>
+                            <th>Mô tả</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="cat : ${categories}">
+                            <td><i class="bi fs-5 text-primary" th:classappend="${cat.iconClass}"></i></td>
+                            <td class="fw-semibold" th:text="${cat.name}"></td>
+                            <td class="small text-muted" th:text="${cat.description}"></td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/categories(editId=${cat.id})}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <form th:action="@{/admin/categories/{id}/delete(id=${cat.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xóa danh mục này?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

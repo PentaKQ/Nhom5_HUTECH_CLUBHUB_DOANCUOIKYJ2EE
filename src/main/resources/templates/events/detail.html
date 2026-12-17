@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('events')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/events}">Sự kiện</a></li>
+            <li class="breadcrumb-item active" th:text="${event.club.code}">CODE</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card-modern p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a th:href="@{/clubs/{id}(id=${event.club.id})}" class="badge bg-primary-subtle text-primary text-decoration-none"
+                       th:text="${event.club.name}">CLB</a>
+                    <span class="badge badge-soft-amber" th:text="${event.eventType.label}">Loại</span>
+                    <span class="badge" th:classappend="${event.status.badgeClass}" th:text="${event.status.label}">Trạng thái</span>
+                </div>
+
+                <h2 class="fw-bold mb-3" th:text="${event.title}">Tên sự kiện</h2>
+                <p class="mb-4" style="white-space: pre-line;" th:text="${event.description}"></p>
+
+                <div class="row g-3 border-top pt-3 small">
+                    <div class="col-md-6">
+                        <div class="text-muted">Thời gian bắt đầu</div>
+                        <div class="fw-semibold" th:text="${#temporals.format(event.startTime, 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Thời gian kết thúc</div>
+                        <div class="fw-semibold" th:text="${#temporals.format(event.endTime, 'dd/MM/yyyy HH:mm')}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Địa điểm tổ chức</div>
+                        <div class="fw-semibold" th:text="${event.location}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Quyền lợi điểm rèn luyện</div>
+                        <div class="fw-semibold text-success" th:text="'+' + ${event.trainingPoints} + ' điểm rèn luyện'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-ticket-perforated-fill text-primary me-2"></i>Đăng ký tham gia</h5>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span class="text-muted">Số lượng đã đăng ký</span>
+                        <strong><span th:text="${registeredCount}">0</span>/<span th:text="${event.maxParticipants}">100</span></strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-primary"
+                             th:style="'width:' + ${progressPercent} + '%'"></div>
+                    </div>
+                </div>
+
+                <div sec:authorize="!isAuthenticated()">
+                    <p class="small text-muted">Đăng nhập để giữ chỗ và tích lũy điểm rèn luyện.</p>
+                    <a th:href="@{/login}" class="btn btn-primary w-100">Đăng nhập để đăng ký</a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()">
+                    <div th:if="${userRegistration != null}">
+                        <div class="alert alert-success small" th:if="${userRegistration.status.name() == 'ATTENDED'}">
+                            <i class="bi bi-patch-check-fill me-1"></i>Bạn đã tham gia và được cộng <strong th:text="${event.trainingPoints}"></strong> ĐRL.
+                        </div>
+                        <div th:if="${userRegistration.status.name() == 'REGISTERED'}">
+                            <div class="alert alert-info small mb-3">
+                                <i class="bi bi-check-circle me-1"></i>Bạn đã đăng ký sự kiện này.
+                            </div>
+                            <form th:action="@{/events/{id}/cancel(id=${event.id})}" method="post">
+                                <button type="submit" class="btn btn-outline-danger w-100">Hủy đăng ký</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <form th:if="${(userRegistration == null or userRegistration.status.name() == 'CANCELLED') and (event.status.name() == 'UPCOMING' or event.status.name() == 'ONGOING')}"
+                          th:action="@{/events/{id}/register(id=${event.id})}" method="post">
+                        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+                            <i class="bi bi-calendar-plus me-1"></i>Xác nhận đăng ký tham gia
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

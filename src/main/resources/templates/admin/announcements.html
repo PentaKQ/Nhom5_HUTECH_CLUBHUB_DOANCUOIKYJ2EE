@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Thông báo')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('admin')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-primary-subtle text-primary fw-bold small">PHÒNG CÔNG TÁC SINH VIÊN</div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan &amp; Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/clubs}"><i class="bi bi-people-fill me-2"></i>Quản lý Câu lạc bộ</a>
+                    <a class="nav-link" th:href="@{/admin/categories}"><i class="bi bi-tags-fill me-2"></i>Danh mục Lĩnh vực</a>
+                    <a class="nav-link" th:href="@{/admin/users}"><i class="bi bi-person-badge-fill me-2"></i>Người dùng &amp; Phân quyền</a>
+                    <a class="nav-link" th:href="@{/admin/events}"><i class="bi bi-calendar-event-fill me-2"></i>Giám sát Sự kiện</a>
+                    <a class="nav-link" th:href="@{/admin/funds}"><i class="bi bi-wallet2 me-2"></i>Tổng hợp Quỹ CLB</a>
+                    <a class="nav-link active" th:href="@{/admin/announcements}"><i class="bi bi-megaphone-fill me-2"></i>Thông báo Toàn trường</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3">Phát hành thông báo mới</h5>
+                <form th:action="@{/admin/announcements/save}" th:object="${announcementForm}" method="post" class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Phạm vi</label>
+                        <select class="form-select" th:field="*{clubId}">
+                            <option value="">Toàn trường (Phòng CTSV)</option>
+                            <option th:each="c : ${clubs}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-7">
+                        <label class="form-label small fw-semibold">Tiêu đề *</label>
+                        <input type="text" class="form-control" th:field="*{title}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Nội dung *</label>
+                        <textarea class="form-control" rows="3" th:field="*{content}"></textarea>
+                        <div class="text-danger small" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></div>
+                    </div>
+                    <div class="col-12 d-flex justify-content-between align-items-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" th:field="*{pinned}" id="adminPin">
+                            <label class="form-check-label small" for="adminPin">Ghim thông báo quan trọng</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm fw-semibold px-4">Đăng thông báo</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3">Tất cả thông báo đã phát hành</h5>
+                <div class="vstack gap-3">
+                    <div class="p-3 rounded-3 border d-flex justify-content-between align-items-start gap-3" th:each="ann : ${announcements}">
+                        <div>
+                            <div class="d-flex gap-2 mb-1">
+                                <span th:if="${ann.pinned}" class="badge bg-danger">Ghim</span>
+                                <span class="badge bg-light text-dark border" th:text="${ann.club != null ? ann.club.name : 'TOÀN TRƯỜNG'}"></span>
+                                <span class="small text-muted" th:text="${#temporals.format(ann.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                            </div>
+                            <h6 class="fw-bold mb-1" th:text="${ann.title}"></h6>
+                            <p class="small text-muted mb-0" th:text="${ann.content}"></p>
+                        </div>
+                        <form th:action="@{/admin/announcements/{id}/delete(id=${ann.id})}" method="post"
+                              onsubmit="return confirm('Xóa thông báo này?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

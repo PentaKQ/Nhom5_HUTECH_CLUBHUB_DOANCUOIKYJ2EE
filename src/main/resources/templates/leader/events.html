@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quản lý Sự kiện CLB')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('leader')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="card-modern p-3">
+                <div class="p-2 mb-3 rounded-3 bg-light border">
+                    <div class="small text-muted" th:text="${selectedClub.code}"></div>
+                    <div class="fw-bold" th:text="${selectedClub.name}"></div>
+                </div>
+                <nav class="nav flex-column sidebar-nav">
+                    <a class="nav-link" th:href="@{/leader/dashboard(clubId=${selectedClub.id})}"><i class="bi bi-speedometer2 me-2"></i>Tổng quan CLB</a>
+                    <a class="nav-link" th:href="@{/leader/members(clubId=${selectedClub.id})}"><i class="bi bi-people me-2"></i>Thành viên &amp; Duyệt đơn</a>
+                    <a class="nav-link active" th:href="@{/leader/events(clubId=${selectedClub.id})}"><i class="bi bi-calendar-event me-2"></i>Sự kiện &amp; Điểm danh</a>
+                    <a class="nav-link" th:href="@{/leader/funds(clubId=${selectedClub.id})}"><i class="bi bi-cash-coin me-2"></i>Quản lý Quỹ CLB</a>
+                    <a class="nav-link" th:href="@{/leader/club/edit(clubId=${selectedClub.id})}"><i class="bi bi-pencil-square me-2"></i>Thông tin CLB</a>
+                </nav>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <!-- Create Event Form -->
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle-fill text-primary me-2"></i>Tạo sự kiện mới</h5>
+                <form th:action="@{/leader/events/save}" th:object="${eventForm}" method="post">
+                    <input type="hidden" th:field="*{clubId}">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Tên sự kiện *</label>
+                            <input type="text" class="form-control" th:field="*{title}" placeholder="VD: Workshop Lập trình Spring Boot">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Loại sự kiện *</label>
+                            <select class="form-select" th:field="*{eventType}">
+                                <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Bắt đầu *</label>
+                            <input type="datetime-local" class="form-control" th:field="*{startTime}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Kết thúc *</label>
+                            <input type="datetime-local" class="form-control" th:field="*{endTime}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Trạng thái *</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option th:each="s : ${eventStatuses}" th:value="${s}" th:text="${s.label}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Địa điểm *</label>
+                            <input type="text" class="form-control" th:field="*{location}" placeholder="Hội trường E3-01">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Số lượng tối đa *</label>
+                            <input type="number" class="form-control" th:field="*{maxParticipants}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Điểm rèn luyện *</label>
+                            <input type="number" class="form-control" th:field="*{trainingPoints}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Mô tả chi tiết</label>
+                            <textarea class="form-control" rows="2" th:field="*{description}"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3 fw-semibold">Tạo sự kiện</button>
+                </form>
+            </div>
+
+            <!-- Event List -->
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3">Danh sách sự kiện của CLB</h5>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Sự kiện</th>
+                            <th>Thời gian</th>
+                            <th>Đăng ký</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ev : ${events}">
+                            <td>
+                                <div class="fw-semibold" th:text="${ev.title}"></div>
+                                <div class="small text-muted" th:text="${ev.eventType.label + ' • +' + ev.trainingPoints + ' ĐRL'}"></div>
+                            </td>
+                            <td class="small text-muted" th:text="${#temporals.format(ev.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="small fw-semibold">
+                                <span th:text="${regCounts[ev.id]}">0</span>/<span th:text="${ev.maxParticipants}">100</span>
+                            </td>
+                            <td><span class="badge" th:classappend="${ev.status.badgeClass}" th:text="${ev.status.label}"></span></td>
+                            <td class="text-end">
+                                <a th:href="@{/leader/events/{id}/attendance(id=${ev.id})}" class="btn btn-sm btn-primary">Điểm danh</a>
+                                <form th:if="${ev.status.name() != 'CANCELLED'}"
+                                      th:action="@{/leader/events/{id}/cancel(id=${ev.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Xác nhận hủy sự kiện này?');">
+                                    <input type="hidden" name="clubId" th:value="${selectedClub.id}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

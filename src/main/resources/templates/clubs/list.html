@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Danh sách Câu lạc bộ')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('clubs')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Danh sách Câu lạc bộ Sinh viên</h2>
+            <p class="text-muted mb-0">Tìm kiếm, lọc theo lĩnh vực và đăng ký tham gia CLB phù hợp với bạn</p>
+        </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <form th:action="@{/clubs}" method="get" class="card-modern p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-muted">Từ khóa</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                       placeholder="Nhập tên, mã CLB hoặc mô tả...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Lĩnh vực</label>
+                <select name="categoryId" class="form-select">
+                    <option value="">-- Tất cả lĩnh vực --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                            th:selected="${categoryId == cat.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.label}"
+                            th:selected="${status == st}"></option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search me-1"></i>Lọc</button>
+                <a th:href="@{/clubs}" class="btn btn-outline-secondary" title="Đặt lại"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Results -->
+    <div th:if="${clubPage.empty}" class="card-modern p-5 text-center text-muted">
+        <i class="bi bi-search display-5 mb-2 d-block"></i>
+        Không tìm thấy câu lạc bộ phù hợp với điều kiện lọc.
+    </div>
+
+    <div class="row g-4" th:unless="${clubPage.empty}">
+        <div class="col-md-6 col-lg-4" th:each="club : ${clubPage.content}">
+            <div class="card-modern card-modern-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="club-avatar" th:classappend="'theme-' + ${club.logoTheme}"
+                             th:text="${#strings.length(club.code) > 3 ? #strings.substring(club.code, 0, 3) : club.code}">CLB</div>
+                        <div>
+                            <div class="small text-muted fw-semibold" th:text="${club.code}">CODE</div>
+                            <span class="badge badge-soft-primary" th:text="${club.category.name}">Danh mục</span>
+                        </div>
+                    </div>
+                    <span class="badge" th:classappend="${club.status.badgeClass}" th:text="${club.status.label}">Active</span>
+                </div>
+
+                <h5 class="fw-bold mb-2" th:text="${club.name}">Tên CLB</h5>
+                <p class="text-muted small flex-grow-1" th:text="${club.shortDescription}">Mô tả ngắn</p>
+
+                <div class="small text-muted mb-3">
+                    <div th:if="${club.meetingSchedule}"><i class="bi bi-clock me-1"></i><span th:text="${club.meetingSchedule}"></span></div>
+                    <div th:if="${club.leader}"><i class="bi bi-person-badge me-1"></i>CN: <span th:text="${club.leader.fullName}"></span></div>
+                </div>
+
+                <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                    <span class="small">
+                        <i class="bi bi-people-fill text-primary me-1"></i>
+                        <strong th:text="${memberCounts[club.id]}">0</strong> thành viên
+                    </span>
+                    <a th:href="@{/clubs/{id}(id=${club.id})}" class="btn btn-sm btn-primary px-3">Xem chi tiết</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav th:if="${clubPage.totalPages > 1}" class="mt-4 d-flex justify-content-center">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${clubPage.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/clubs(page=${clubPage.number - 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status})}">Trước</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, clubPage.totalPages - 1)}"
+                th:classappend="${i == clubPage.number} ? 'active'">
+                <a class="page-link" th:href="@{/clubs(page=${i}, keyword=${keyword}, categoryId=${categoryId}, status=${status})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${clubPage.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/clubs(page=${clubPage.number + 1}, keyword=${keyword}, categoryId=${categoryId}, status=${status})}">Sau</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

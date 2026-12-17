@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hutech-club-management
+    runtime: docker
+    plan: free
+    region: singapore
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: 8080

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sự kiện Sinh viên')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('events')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Sự kiện &amp; Hoạt động Câu lạc bộ</h2>
+        <p class="text-muted mb-0">Theo dõi lịch workshop, hội thảo, cuộc thi và đăng ký nhận điểm rèn luyện</p>
+    </div>
+
+    <form th:action="@{/events}" method="get" class="card-modern p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted">Từ khóa</label>
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Tên sự kiện, địa điểm...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted">Câu lạc bộ</label>
+                <select name="clubId" class="form-select">
+                    <option value="">-- Tất cả CLB --</option>
+                    <option th:each="c : ${clubs}" th:value="${c.id}" th:text="${c.name}" th:selected="${clubId == c.id}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Loại hình</label>
+                <select name="eventType" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.label}" th:selected="${eventType == t}"></option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-muted">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Tất cả --</option>
+                    <option th:each="s : ${eventStatuses}" th:value="${s}" th:text="${s.label}" th:selected="${status == s}"></option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i></button>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${eventPage.empty}" class="card-modern p-5 text-center text-muted">
+        Không có sự kiện nào phù hợp.
+    </div>
+
+    <div class="row g-4" th:unless="${eventPage.empty}">
+        <div class="col-md-6" th:each="ev : ${eventPage.content}">
+            <div class="card-modern card-modern-hover p-4 h-100 d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <span class="badge bg-primary-subtle text-primary" th:text="${ev.club.name}">CLB</span>
+                    <div class="d-flex gap-1">
+                        <span class="badge badge-soft-amber" th:text="${ev.eventType.label}">Loại</span>
+                        <span class="badge" th:classappend="${ev.status.badgeClass}" th:text="${ev.status.label}">Trạng thái</span>
+                    </div>
+                </div>
+                <h5 class="fw-bold mb-2" th:text="${ev.title}">Tên sự kiện</h5>
+                <p class="small text-muted flex-grow-1" th:text="${#strings.abbreviate(ev.description, 150)}">Mô tả</p>
+
+                <div class="small text-muted vstack gap-1 mb-3">
+                    <div><i class="bi bi-calendar3 me-1 text-primary"></i><span th:text="${#temporals.format(ev.startTime, 'dd/MM/yyyy HH:mm')}"></span></div>
+                    <div><i class="bi bi-geo-alt me-1 text-danger"></i><span th:text="${ev.location}"></span></div>
+                </div>
+
+                <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                    <div class="small">
+                        <span class="badge bg-success-subtle text-success me-2" th:text="'+' + ${ev.trainingPoints} + ' điểm rèn luyện'"></span>
+                        <span class="text-muted"><strong th:text="${regCounts[ev.id]}">0</strong>/<span th:text="${ev.maxParticipants}">100</span> chỗ</span>
+                    </div>
+                    <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-sm btn-primary px-3">Chi tiết</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav th:if="${eventPage.totalPages > 1}" class="mt-4 d-flex justify-content-center">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${eventPage.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/events(page=${eventPage.number - 1}, keyword=${keyword}, clubId=${clubId}, eventType=${eventType}, status=${status})}">Trước</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, eventPage.totalPages - 1)}"
+                th:classappend="${i == eventPage.number} ? 'active'">
+                <a class="page-link" th:href="@{/events(page=${i}, keyword=${keyword}, clubId=${clubId}, eventType=${eventType}, status=${status})}"
+                   th:text="${i + 1}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${eventPage.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/events(page=${eventPage.number + 1}, keyword=${keyword}, clubId=${clubId}, eventType=${eventType}, status=${status})}">Sau</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

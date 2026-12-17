@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Hồ sơ cá nhân')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('student')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card-modern p-4">
+                <h4 class="fw-bold mb-3"><i class="bi bi-person-vcard-fill text-primary me-2"></i>Thông tin cá nhân</h4>
+                <form th:action="@{/student/profile}" th:object="${profileForm}" method="post">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Mã số sinh viên</label>
+                            <input type="text" class="form-control bg-light" th:value="${user.studentCode}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-muted">Email</label>
+                            <input type="text" class="form-control bg-light" th:value="${user.email}" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Họ và tên *</label>
+                            <input type="text" class="form-control" th:field="*{fullName}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Số điện thoại</label>
+                            <input type="text" class="form-control" th:field="*{phone}">
+                            <div class="text-danger small" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">Khoa / Viện</label>
+                            <input type="text" class="form-control" th:field="*{faculty}">
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Lớp</label>
+                            <input type="text" class="form-control" th:field="*{className}">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary fw-semibold">Lưu thay đổi</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card-modern p-4">
+                <h4 class="fw-bold mb-3"><i class="bi bi-key-fill text-warning me-2"></i>Đổi mật khẩu</h4>
+                <form th:action="@{/student/password}" th:object="${passwordForm}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mật khẩu hiện tại *</label>
+                        <input type="password" class="form-control" th:field="*{currentPassword}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Mật khẩu mới *</label>
+                        <input type="password" class="form-control" th:field="*{newPassword}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Xác nhận mật khẩu mới *</label>
+                        <input type="password" class="form-control" th:field="*{confirmPassword}">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-warning fw-semibold w-100">Cập nhật mật khẩu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

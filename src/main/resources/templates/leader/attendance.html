@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Điểm danh Sự kiện')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('leader')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">Điểm danh: <span th:text="${event.title}"></span></h3>
+            <p class="text-muted small mb-0">
+                <span th:text="${event.club.name}"></span> •
+                <span th:text="${#temporals.format(event.startTime, 'dd/MM/yyyy HH:mm')}"></span> •
+                <strong class="text-success" th:text="'+' + ${event.trainingPoints} + ' ĐRL'"></strong>
+            </p>
+        </div>
+        <a th:href="@{/leader/events(clubId=${event.club.id})}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="card-modern p-4">
+        <div th:if="${#lists.isEmpty(registrations)}" class="text-muted small">Chưa có sinh viên nào đăng ký sự kiện này.</div>
+        <div class="table-responsive" th:unless="${#lists.isEmpty(registrations)}">
+            <table class="table table-modern align-middle mb-0">
+                <thead>
+                <tr>
+                    <th>MSSV</th>
+                    <th>Họ và tên</th>
+                    <th>Lớp / Khoa</th>
+                    <th>Thời gian ĐK</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Cập nhật điểm danh</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="reg : ${registrations}">
+                    <td class="fw-semibold" th:text="${reg.user.studentCode}"></td>
+                    <td th:text="${reg.user.fullName}"></td>
+                    <td class="small text-muted" th:text="${(reg.user.className != null ? reg.user.className : '') + ' ' + (reg.user.faculty != null ? reg.user.faculty : '')}"></td>
+                    <td class="small text-muted" th:text="${#temporals.format(reg.registeredAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td><span class="badge" th:classappend="${reg.status.badgeClass}" th:text="${reg.status.label}"></span></td>
+                    <td class="text-end">
+                        <form th:action="@{/leader/events/{eid}/attendance/{rid}(eid=${event.id}, rid=${reg.id})}" method="post" class="d-inline-flex gap-1">
+                            <button type="submit" name="status" value="ATTENDED" class="btn btn-sm btn-success">Có mặt</button>
+                            <button type="submit" name="status" value="ABSENT" class="btn btn-sm btn-outline-danger">Vắng</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

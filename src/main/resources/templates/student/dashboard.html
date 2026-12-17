@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Cổng Sinh viên')}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('student')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Xin chào, <span th:text="${user.fullName}">Sinh viên</span>!</h2>
+            <p class="text-muted mb-0">
+                MSSV: <strong th:text="${user.studentCode}"></strong>
+                <span th:if="${user.faculty}"> • <span th:text="${user.faculty}"></span></span>
+                <span th:if="${user.className}"> • Lớp <span th:text="${user.className}"></span></span>
+            </p>
+        </div>
+        <a th:href="@{/student/profile}" class="btn btn-outline-primary">
+            <i class="bi bi-person-gear me-1"></i>Cập nhật hồ sơ
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+                <div>
+                    <div class="small text-muted">CLB đang tham gia</div>
+                    <div class="fs-3 fw-bold" th:text="${approvedClubCount}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-calendar2-check-fill"></i></div>
+                <div>
+                    <div class="small text-muted">Sự kiện đã đăng ký</div>
+                    <div class="fs-3 fw-bold" th:text="${#lists.size(registrations)}">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center gap-3">
+                <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-award-fill"></i></div>
+                <div>
+                    <div class="small text-muted">Điểm rèn luyện tích lũy</div>
+                    <div class="fs-3 fw-bold text-primary" th:text="${totalTrainingPoints}">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <!-- My Clubs -->
+            <div class="card-modern p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-collection-fill text-primary me-2"></i>Câu lạc bộ của tôi</h5>
+                    <a th:href="@{/clubs}" class="btn btn-sm btn-outline-primary">+ Tìm CLB mới</a>
+                </div>
+                <div th:if="${#lists.isEmpty(memberships)}" class="text-muted small">Bạn chưa đăng ký tham gia CLB nào.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(memberships)}">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Câu lạc bộ</th>
+                            <th>Chức vụ</th>
+                            <th>Trạng thái</th>
+                            <th class="text-end">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${memberships}">
+                            <td>
+                                <a th:href="@{/clubs/{id}(id=${m.club.id})}" class="fw-semibold text-decoration-none" th:text="${m.club.name}"></a>
+                                <div class="small text-muted" th:text="${m.club.category.name}"></div>
+                            </td>
+                            <td class="small" th:text="${m.roleInClub.label}"></td>
+                            <td><span class="badge" th:classappend="${m.status.badgeClass}" th:text="${m.status.label}"></span></td>
+                            <td class="text-end">
+                                <form th:if="${m.status.name() == 'APPROVED' and m.roleInClub.name() != 'CHU_NHIEM'}"
+                                      th:action="@{/clubs/{id}/leave(id=${m.club.id})}" method="post" class="d-inline"
+                                      onsubmit="return confirm('Bạn chắc chắn muốn rời CLB này?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Rời CLB</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- My Events -->
+            <div class="card-modern p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event-fill text-success me-2"></i>Lịch sử đăng ký sự kiện</h5>
+                    <a th:href="@{/events}" class="btn btn-sm btn-outline-success">Xem sự kiện</a>
+                </div>
+                <div th:if="${#lists.isEmpty(registrations)}" class="text-muted small">Bạn chưa đăng ký sự kiện nào.</div>
+                <div class="table-responsive" th:unless="${#lists.isEmpty(registrations)}">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Sự kiện</th>
+                            <th>Thời gian</th>
+                            <th>ĐRL</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="reg : ${registrations}">
+                            <td>
+                                <a th:href="@{/events/{id}(id=${reg.event.id})}" class="fw-semibold text-decoration-none" th:text="${reg.event.title}"></a>
+                                <div class="small text-muted" th:text="${reg.event.club.name}"></div>
+                            </td>
+                            <td class="small text-muted" th:text="${#temporals.format(reg.event.startTime, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td class="fw-semibold text-success" th:text="'+' + ${reg.event.trainingPoints}"></td>
+                            <td><span class="badge" th:classappend="${reg.status.badgeClass}" th:text="${reg.status.label}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Announcements -->
+        <div class="col-lg-5">
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-bell-fill text-warning me-2"></i>Thông báo dành cho bạn</h5>
+                <div th:if="${#lists.isEmpty(announcements)}" class="small text-muted">Chưa có thông báo nào.</div>
+                <div class="vstack gap-3" th:unless="${#lists.isEmpty(announcements)}">
+                    <div class="border-bottom pb-3" th:each="ann, st : ${announcements}"
+                         th:classappend="${st.last} ? 'border-bottom-0 pb-0' : ''">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span th:if="${ann.pinned}" class="badge bg-danger">Ghim</span>
+                            <span class="badge bg-light text-dark border"
+                                  th:text="${ann.club != null ? ann.club.name : 'Phòng CTSV'}"></span>
+                            <span class="small text-muted ms-auto" th:text="${#temporals.format(ann.createdAt, 'dd/MM/yyyy')}"></span>
+                        </div>
+                        <h6 class="fw-bold mb-1" th:text="${ann.title}"></h6>
+                        <p class="small text-muted mb-0" th:text="${ann.content}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

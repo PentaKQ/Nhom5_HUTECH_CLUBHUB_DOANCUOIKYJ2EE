@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${club.name})}"></head>
+<body>
+
+<nav th:replace="~{fragments/layout :: navbar('clubs')}"></nav>
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<main class="container my-4">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a th:href="@{/}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/clubs}">Câu lạc bộ</a></li>
+            <li class="breadcrumb-item active" th:text="${club.code}">CODE</li>
+        </ol>
+    </nav>
+
+    <!-- Club Header -->
+    <div class="card-modern p-4 mb-4">
+        <div class="row align-items-center gy-3">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-start gap-3">
+                    <div class="club-avatar" style="width:72px;height:72px;font-size:1.35rem;"
+                         th:classappend="'theme-' + ${club.logoTheme}"
+                         th:text="${#strings.length(club.code) > 3 ? #strings.substring(club.code, 0, 3) : club.code}">CLB</div>
+                    <div>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="badge badge-soft-primary" th:text="${club.category.name}">Danh mục</span>
+                            <span class="badge" th:classappend="${club.status.badgeClass}" th:text="${club.status.label}">Trạng thái</span>
+                            <span class="badge bg-light text-dark border" th:text="${club.code}">CODE</span>
+                        </div>
+                        <h2 class="fw-bold mb-1" th:text="${club.name}">Tên CLB</h2>
+                        <p class="text-muted mb-0" th:text="${club.shortDescription}">Mô tả ngắn</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-lg-end">
+                <div class="d-inline-flex gap-4 text-start mb-3">
+                    <div>
+                        <div class="small text-muted">Thành viên</div>
+                        <div class="fs-4 fw-bold text-primary" th:text="${memberCount}">0</div>
+                    </div>
+                    <div>
+                        <div class="small text-muted">Quỹ sinh hoạt</div>
+                        <div class="fs-4 fw-bold text-success"
+                             th:text="${club.membershipFee.intValue() == 0 ? 'Miễn phí' : #numbers.formatInteger(club.membershipFee, 0, 'POINT') + ' đ'}">50.000 đ</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <!-- Description -->
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle-fill text-primary me-2"></i>Giới thiệu câu lạc bộ</h5>
+                <p class="mb-4" style="white-space: pre-line;" th:text="${club.description != null ? club.description : club.shortDescription}"></p>
+
+                <div class="row g-3 pt-3 border-top small">
+                    <div class="col-md-6">
+                        <div class="text-muted">Chủ nhiệm CLB</div>
+                        <div class="fw-semibold" th:text="${club.leader != null ? club.leader.fullName + ' (' + club.leader.studentCode + ')' : 'Đang cập nhật'}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Ngày thành lập</div>
+                        <div class="fw-semibold" th:text="${club.foundedDate != null ? #temporals.format(club.foundedDate, 'dd/MM/yyyy') : 'Đang cập nhật'}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Lịch sinh hoạt</div>
+                        <div class="fw-semibold" th:text="${club.meetingSchedule != null ? club.meetingSchedule : 'Theo thông báo'}"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted">Địa điểm</div>
+                        <div class="fw-semibold" th:text="${club.location != null ? club.location : 'Đang cập nhật'}"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events of Club -->
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event-fill text-primary me-2"></i>Sự kiện của câu lạc bộ</h5>
+                <div th:if="${#lists.isEmpty(clubEvents)}" class="text-muted small">CLB chưa có sự kiện nào được tạo.</div>
+                <div class="vstack gap-3" th:unless="${#lists.isEmpty(clubEvents)}">
+                    <div class="p-3 rounded-3 border d-flex justify-content-between align-items-center" th:each="ev : ${clubEvents}">
+                        <div>
+                            <div class="d-flex gap-2 mb-1">
+                                <span class="badge" th:classappend="${ev.status.badgeClass}" th:text="${ev.status.label}"></span>
+                                <span class="badge badge-soft-amber" th:text="${ev.eventType.label}"></span>
+                                <span class="badge bg-success-subtle text-success" th:text="'+' + ${ev.trainingPoints} + ' ĐRL'"></span>
+                            </div>
+                            <h6 class="fw-bold mb-1" th:text="${ev.title}"></h6>
+                            <div class="small text-muted">
+                                <i class="bi bi-clock me-1"></i><span th:text="${#temporals.format(ev.startTime, 'dd/MM/yyyy HH:mm')}"></span>
+                                • <i class="bi bi-geo-alt me-1"></i><span th:text="${ev.location}"></span>
+                            </div>
+                        </div>
+                        <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-sm btn-outline-primary flex-shrink-0">Chi tiết</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approved Members -->
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-people-fill text-primary me-2"></i>Danh sách thành viên tiêu biểu</h5>
+                <div class="table-responsive">
+                    <table class="table table-modern align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>MSSV</th>
+                            <th>Họ và tên</th>
+                            <th>Khoa</th>
+                            <th>Chức vụ</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${approvedMembers}">
+                            <td class="fw-semibold" th:text="${m.user.studentCode}"></td>
+                            <td th:text="${m.user.fullName}"></td>
+                            <td class="small text-muted" th:text="${m.user.faculty}"></td>
+                            <td><span class="badge bg-primary-subtle text-primary" th:text="${m.roleInClub.label}"></span></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right column: Apply & Announcements -->
+        <div class="col-lg-4">
+            <div class="card-modern p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-send-check-fill text-success me-2"></i>Đăng ký gia nhập CLB</h5>
+
+                <div sec:authorize="!isAuthenticated()">
+                    <p class="small text-muted">Vui lòng đăng nhập tài khoản sinh viên HUTECH để nộp đơn gia nhập câu lạc bộ.</p>
+                    <a th:href="@{/login}" class="btn btn-primary w-100">Đăng nhập để tham gia</a>
+                </div>
+
+                <div sec:authorize="isAuthenticated()">
+                    <div th:if="${userMembership != null}">
+                        <div class="alert alert-info small mb-2" th:if="${userMembership.status.name() == 'PENDING'}">
+                            <i class="bi bi-hourglass-split me-1"></i>Đơn đăng ký của bạn đang chờ Ban chủ nhiệm xét duyệt.
+                        </div>
+                        <div class="alert alert-success small mb-2" th:if="${userMembership.status.name() == 'APPROVED'}">
+                            <i class="bi bi-check-circle-fill me-1"></i>Bạn đang là <strong th:text="${userMembership.roleInClub.label}"></strong> của CLB này.
+                        </div>
+                    </div>
+
+                    <form th:if="${userMembership == null or userMembership.status.name() == 'REJECTED' or userMembership.status.name() == 'LEFT'}"
+                          th:action="@{/clubs/{id}/apply(id=${club.id})}" th:object="${applyForm}" method="post">
+                        <div th:if="${userMembership != null and userMembership.status.name() == 'REJECTED'}"
+                             class="alert alert-warning small">Đơn trước đó chưa được duyệt. Bạn có thể nộp lại đơn mới.</div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Lý do &amp; kỹ năng muốn đóng góp *</label>
+                            <textarea class="form-control" rows="4" th:field="*{motivation}"
+                                      placeholder="Giới thiệu bản thân, sở thích và mục tiêu khi tham gia CLB (ít nhất 10 ký tự)..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 fw-semibold">
+                            <i class="bi bi-send me-1"></i>Gửi đơn gia nhập
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card-modern p-4">
+                <h5 class="fw-bold mb-3"><i class="bi bi-megaphone-fill text-warning me-2"></i>Thông báo của CLB</h5>
+                <div th:if="${#lists.isEmpty(clubAnnouncements)}" class="small text-muted">Chưa có thông báo mới.</div>
+                <div class="vstack gap-3" th:unless="${#lists.isEmpty(clubAnnouncements)}">
+                    <div class="border-bottom pb-2" th:each="ann : ${clubAnnouncements}">
+                        <div class="small text-muted mb-1" th:text="${#temporals.format(ann.createdAt, 'dd/MM/yyyy HH:mm')}"></div>
+                        <div class="fw-bold small mb-1" th:text="${ann.title}"></div>
+                        <div class="small text-muted" th:text="${ann.content}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
